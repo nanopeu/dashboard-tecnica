@@ -1,0 +1,5414 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TÉCNICA INDÚSTRIA E COMÉRCIO LTDA - Dashboard Financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e1a;--card:#141a2e;--card-border:#1e2a45;--text:#e0e0f0;--text-muted:#8888aa;--green:#00e676;--red:#ff5252;--blue:#448aff;--cyan:#18ffff;--amber:#ffd740;--purple:#e040fb}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+.header{text-align:center;padding:24px 0 16px}
+.header h1{font-size:1.8rem;font-weight:800;color:#e0e0f0}
+.header p{color:var(--text-muted);font-size:0.85rem;margin-top:4px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;padding:16px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-group label{font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600}
+.filter-group select,.filter-group input{background:#0d1220;border:1px solid var(--card-border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:0.85rem;font-family:inherit;outline:none}
+.filter-group select option{background:#1a1a2e;color:var(--text)}
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:20px;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
+.card.green::before{background:var(--green)}
+.card.red::before{background:var(--red)}
+.card.blue::before{background:var(--blue)}
+.card.cyan::before{background:var(--cyan)}
+.card.amber::before{background:var(--amber)}
+.card-icon{font-size:1.4rem;margin-bottom:8px}
+.card-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600}
+.card-value{font-size:1.5rem;font-weight:700;margin-top:4px}
+.card-sub{font-size:0.75rem;color:var(--text-muted);margin-top:4px}
+.highlight-section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.highlight-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:20px}
+.highlight-card h3{font-size:0.95rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.highlight-card h3 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.highlight-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.highlight-stat{padding:10px;background:rgba(255,255,255,0.03);border-radius:8px}
+.highlight-stat .hs-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted)}
+.highlight-stat .hs-value{font-size:1.05rem;font-weight:700;margin-top:2px}
+.mini-chart{height:70px;display:flex;align-items:flex-end;gap:3px;padding-top:8px}
+.mini-bar{flex:1;border-radius:3px 3px 0 0;min-width:4px}
+.mini-bar.cyan-bar{background:rgba(24,255,255,0.5)}
+.mini-bar.amber-bar{background:rgba(255,215,64,0.5)}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.chart-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:18px}
+.chart-card h3{font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+.table-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:18px;margin:16px 0;overflow-x:auto}
+.table-card h3{font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+table{width:100%;border-collapse:collapse;font-size:0.8rem}
+th{text-align:left;padding:10px 12px;border-bottom:2px solid var(--card-border);color:var(--text-muted);font-weight:600;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.5px;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--text)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);white-space:nowrap}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:0.68rem;font-weight:600}
+.badge-caesb{background:rgba(24,255,255,0.12);color:#18ffff}
+.badge-luz{background:rgba(255,215,64,0.12);color:#ffd740}
+.badge-saude{background:rgba(255,82,82,0.12);color:#ff8a80}
+.badge-condominio{background:rgba(171,71,188,0.12);color:#ce93d8}
+.badge-tributos{background:rgba(255,152,0,0.12);color:#ffb74d}
+.badge-doacoes{background:rgba(233,30,99,0.12);color:#f48fb1}
+.badge-pix_recebido{background:rgba(0,230,118,0.12);color:#69f0ae}
+.badge-pix_enviado{background:rgba(244,67,54,0.12);color:#ef9a9a}
+.badge-investimento{background:rgba(68,138,255,0.12);color:#90caf9}
+.badge-servicos{background:rgba(156,39,176,0.12);color:#ce93d8}
+.badge-tarifas{background:rgba(158,158,158,0.12);color:#bdbdbd}
+.badge-telefone{background:rgba(0,188,212,0.12);color:#80deea}
+.badge-coworking{background:rgba(121,85,72,0.12);color:#bcaaa4}
+.badge-outros{background:rgba(255,255,255,0.06);color:#9e9e9e}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+.pagination button{background:rgba(255,255,255,0.06);border:1px solid var(--card-border);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:0.8rem}
+.pagination button:hover{background:rgba(255,255,255,0.1)}
+.pagination button.active{background:rgba(99,102,241,0.3);border-color:#6366f1;color:#fff}
+.pagination button:disabled{opacity:0.3;cursor:not-allowed}
+.page-info{color:var(--text-muted);font-size:0.8rem}
+@media(max-width:900px){.charts-grid,.highlight-section{grid-template-columns:1fr}.cards-row{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+@media(max-width:600px){.container{padding:12px}.header h1{font-size:1.3rem}.filters{flex-direction:column}.cards-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>TÉCNICA INDÚSTRIA E COMÉRCIO LTDA</h1>
+<p>Dashboard Financeiro — Extratos 2025/2026</p>
+</div>
+<div class="filters">
+<div class="filter-group">
+<label>Ano</label>
+<select id="filterAno"><option value="todos">Todos</option><option value="2025">2025</option><option value="2026">2026</option></select>
+</div>
+<div class="filter-group">
+<label>Mes</label>
+<select id="filterMes">
+<option value="todos">Todos</option>
+<option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Marco</option><option value="04">Abril</option>
+<option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option>
+<option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+</select>
+</div>
+<div class="filter-group">
+<label>Categoria</label>
+<select id="filterCategoria">
+<option value="todos">Todas</option>
+<option value="caesb">CAESB</option><option value="luz">Luz (CEB/ENEL)</option><option value="saude">Saude</option>
+<option value="condominio">Condominio</option><option value="tributos">Tributos</option><option value="doacoes">Doacoes</option>
+<option value="pix_recebido">PIX Recebido</option><option value="pix_enviado">PIX Enviado</option><option value="investimento">Investimento</option>
+<option value="servicos">Servicos</option><option value="tarifas">Tarifas</option><option value="telefone">Telefone</option>
+<option value="coworking">Coworking</option><option value="outros">Outros</option>
+</select>
+</div>
+<div class="filter-group" style="flex:1;min-width:200px">
+<label>Buscar</label>
+<input type="text" id="filterSearch" placeholder="Buscar descricao...">
+</div>
+</div>
+<div class="cards-row" id="summaryCards"></div>
+<div class="highlight-section" id="highlightSection"></div>
+<div class="charts-grid">
+<div class="chart-card"><h3>Receitas vs Despesas Mensais</h3><div style="height:280px;position:relative"><canvas id="barChart"></canvas></div></div>
+<div class="chart-card"><h3>Despesas por Categoria</h3><div style="height:280px;position:relative"><canvas id="doughnutChart"></canvas></div></div>
+</div>
+<div class="charts-grid">
+<div class="chart-card"><h3>Evolucao CAESB (Agua)</h3><div style="height:220px;position:relative"><canvas id="caesbLine"></canvas></div></div>
+<div class="chart-card"><h3>Evolucao CEB/ENEL (Luz)</h3><div style="height:220px;position:relative"><canvas id="luzLine"></canvas></div></div>
+</div>
+<div class="table-card">
+<h3>Lancamentos</h3>
+<table><thead><tr>
+<th data-col="data" class="sorted">Data <span class="sort-arrow">&#9650;</span></th>
+<th data-col="descricao">Descricao <span class="sort-arrow">&#9650;</span></th>
+<th data-col="categoria">Categoria <span class="sort-arrow">&#9650;</span></th>
+<th data-col="valor">Valor <span class="sort-arrow">&#9650;</span></th>
+<th data-col="ano">Ano <span class="sort-arrow">&#9650;</span></th>
+</tr></thead><tbody id="tableBody"></tbody></table>
+<div class="pagination" id="pagination"></div>
+</div>
+</div>
+<script>
+var DATA=[
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/01",
+        "ano":  "2025",
+        "valor":  "86,95"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/01",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/01",
+        "data":  "02/01",
+        "ano":  "2025",
+        "valor":  "-1.481,73"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/01",
+        "data":  "02/01",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 02/01",
+        "data":  "02/01",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "06/01",
+        "ano":  "2025",
+        "valor":  "0,58"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/01",
+        "ano":  "2025",
+        "valor":  "-4,62"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/01",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/01",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/01",
+        "data":  "07/01",
+        "ano":  "2025",
+        "valor":  "27.600,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/01",
+        "data":  "07/01",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/01",
+        "data":  "07/01",
+        "ano":  "2025",
+        "valor":  "4.410,85"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/01",
+        "data":  "07/01",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/01",
+        "data":  "07/01",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/01",
+        "data":  "08/01",
+        "ano":  "2025",
+        "valor":  "3.150,00"
+    },
+    {
+        "descricao":  "PAG JUROS S/CAPITAL PRO* B3",
+        "data":  "08/01",
+        "ano":  "2025",
+        "valor":  "14,86"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "165,97"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-2.592,38"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-2.255,44"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ENEL 07/24",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-69,95"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ENEL 10/24",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-37,59"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-715,29"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-31,20"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-35,50"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-49,90"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-50,28"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-67,72"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-70,65"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "09/01",
+        "ano":  "2025",
+        "valor":  "-203,96"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/01",
+        "data":  "14/01",
+        "ano":  "2025",
+        "valor":  "3.858,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/01",
+        "ano":  "2025",
+        "valor":  "340,94"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/01",
+        "ano":  "2025",
+        "valor":  "-16.468,85"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "16/01",
+        "ano":  "2025",
+        "valor":  "6,39"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --TELEFONICA BRASIL S/",
+        "data":  "16/01",
+        "ano":  "2025",
+        "valor":  "-233,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/01",
+        "ano":  "2025",
+        "valor":  "14,87"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/01",
+        "ano":  "2025",
+        "valor":  "-534,15"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "318,99"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "141,18"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "162,88"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "192,58"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "92,78"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "566,55"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "110,51"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES LTDA",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "-371,20"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA SERVICOS CONTABEIS PERICIA CONT",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "-60.000,00"
+    },
+    {
+        "descricao":  "BRADESCO NET EMPRESA NET EMPRESA DARF 2172",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "-1.556,53"
+    },
+    {
+        "descricao":  "BRADESCO NET EMPRESA NET EMPRESA DARF 8109",
+        "data":  "24/01",
+        "ano":  "2025",
+        "valor":  "-337,25"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "28/01",
+        "ano":  "2025",
+        "valor":  "98,47"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: BEKARI SOLUCOES 28/01",
+        "data":  "28/01",
+        "ano":  "2025",
+        "valor":  "-4.500,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "23,66"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "306,66"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "109,16"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "BRADESCO NET EMPRESA NET EMPRESA DARF 2089",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-7.724,22"
+    },
+    {
+        "descricao":  "BRADESCO NET EMPRESA NET EMPRESA DARF 2372",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-4.634,53"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: SC CARVALHO NEGOCIOS 30/01",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-5.500,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 30/01",
+        "data":  "30/01",
+        "ano":  "2025",
+        "valor":  "-2.195,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "35,04"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "36,19"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 03/02",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "-1.483,32"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 03/02",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 03/02",
+        "data":  "03/02",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "05/02",
+        "ano":  "2025",
+        "valor":  "0,47"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/02",
+        "ano":  "2025",
+        "valor":  "-4,62"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/02",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/02",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/02",
+        "data":  "07/02",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/02",
+        "data":  "07/02",
+        "ano":  "2025",
+        "valor":  "4.410,85"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/02",
+        "data":  "07/02",
+        "ano":  "2025",
+        "valor":  "3.150,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/02",
+        "data":  "07/02",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/02",
+        "data":  "07/02",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 10/02",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "82.800,29"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "-2.270,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "-2.376,77"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: BEKARI SOLUCOES 10/02",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "-4.500,00"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "-757,85"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "10/02",
+        "ano":  "2025",
+        "valor":  "-165,05"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "11/02",
+        "ano":  "2025",
+        "valor":  "49,85"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "11/02",
+        "ano":  "2025",
+        "valor":  "62,92"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: SC CARVALHO NEGOCIOS 11/02",
+        "data":  "11/02",
+        "ano":  "2025",
+        "valor":  "-5.500,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "12/02",
+        "ano":  "2025",
+        "valor":  "0,20"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "12/02",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 13/02",
+        "data":  "13/02",
+        "ano":  "2025",
+        "valor":  "3.858,01"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "13/02",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/02",
+        "ano":  "2025",
+        "valor":  "91,84"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/02",
+        "ano":  "2025",
+        "valor":  "29,57"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/02",
+        "ano":  "2025",
+        "valor":  "205,07"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE S/A",
+        "data":  "14/02",
+        "ano":  "2025",
+        "valor":  "-16.468,85"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --TELEFONICA BRASIL S/",
+        "data":  "14/02",
+        "ano":  "2025",
+        "valor":  "-237,72"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "19/02",
+        "ano":  "2025",
+        "valor":  "1,26"
+    },
+    {
+        "descricao":  "PIX QR CODE DINAMICO DES: OPERADOR NACIONAL DO 19/02",
+        "data":  "19/02",
+        "ano":  "2025",
+        "valor":  "-73,74"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/02",
+        "ano":  "2025",
+        "valor":  "7,64"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/02",
+        "ano":  "2025",
+        "valor":  "-442,68"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 21/02",
+        "data":  "21/02",
+        "ano":  "2025",
+        "valor":  "1.344,06"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/02",
+        "ano":  "2025",
+        "valor":  "36,35"
+    },
+    {
+        "descricao":  "BRADESCO NET EMPRESA NET EMPRESA DARF 2172",
+        "data":  "25/02",
+        "ano":  "2025",
+        "valor":  "-1.668,54"
+    },
+    {
+        "descricao":  "BRADESCO NET EMPRESA NET EMPRESA DARF 8109",
+        "data":  "25/02",
+        "ano":  "2025",
+        "valor":  "-361,52"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "28/02",
+        "ano":  "2025",
+        "valor":  "54,84"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "28/02",
+        "ano":  "2025",
+        "valor":  "-360,09"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "28/02",
+        "ano":  "2025",
+        "valor":  "-292,09"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 28/02",
+        "data":  "28/02",
+        "ano":  "2025",
+        "valor":  "-2.301,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "05/03",
+        "ano":  "2025",
+        "valor":  "66,19"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/03",
+        "data":  "05/03",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/03",
+        "data":  "05/03",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 01/03",
+        "data":  "05/03",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "06/03",
+        "ano":  "2025",
+        "valor":  "0,19"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/03",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "07/03",
+        "ano":  "2025",
+        "valor":  "0,42"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "07/03",
+        "ano":  "2025",
+        "valor":  "-4,62"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "07/03",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "07/03",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 11/03",
+        "data":  "11/03",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 11/03",
+        "data":  "11/03",
+        "ano":  "2025",
+        "valor":  "4.987,14"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 11/03",
+        "data":  "11/03",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 11/03",
+        "data":  "11/03",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 11/03",
+        "data":  "11/03",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "121,74"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "-90,37"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "-2.289,42"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO MARBELLA",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "-2.547,31"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "-102,06"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "-839,04"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "12/03",
+        "ano":  "2025",
+        "valor":  "-255,84"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 13/03",
+        "data":  "13/03",
+        "ano":  "2025",
+        "valor":  "3.858,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "7,39"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "31,99"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "33,93"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "176,96"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "73,14"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "-16.468,85"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --TELEFONICA BRASIL S/",
+        "data":  "14/03",
+        "ano":  "2025",
+        "valor":  "-233,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/03",
+        "ano":  "2025",
+        "valor":  "7,46"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/03",
+        "ano":  "2025",
+        "valor":  "-477,76"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 21/03",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "1.581,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "141,22"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "111,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "44,22"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "61,03"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "494,34"
+    },
+    {
+        "descricao":  "PIX QR CODE DINAMICO DES: W2M AUDITORIA C 21/03",
+        "data":  "21/03",
+        "ano":  "2025",
+        "valor":  "-60.000,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/03",
+        "ano":  "2025",
+        "valor":  "33,24"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "25/03",
+        "ano":  "2025",
+        "valor":  "-398,98"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA DIFERENCA REAJUSTE JRS FACILITES",
+        "data":  "25/03",
+        "ano":  "2025",
+        "valor":  "-27,78"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/03",
+        "ano":  "2025",
+        "valor":  "-1.959,24"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "28/03",
+        "ano":  "2025",
+        "valor":  "2,20"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "28/03",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "28/03",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "28/03",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "28/03",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "28/03",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "31/03",
+        "ano":  "2025",
+        "valor":  "38,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "31/03",
+        "ano":  "2025",
+        "valor":  "-292,09"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 31/03",
+        "data":  "31/03",
+        "ano":  "2025",
+        "valor":  "-2.301,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/04",
+        "ano":  "2025",
+        "valor":  "53,24"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/04",
+        "data":  "01/04",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/04",
+        "data":  "01/04",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 01/04",
+        "data":  "01/04",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/04",
+        "ano":  "2025",
+        "valor":  "0,15"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/04",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/04",
+        "ano":  "2025",
+        "valor":  "0,34"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/04",
+        "ano":  "2025",
+        "valor":  "-4,62"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/04",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/04",
+        "ano":  "2025",
+        "valor":  "-9,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "24.405,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "4.579,13"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "PAG JUROS S/CAPITAL PRO* B3",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "14,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO TECNICA",
+        "data":  "07/04",
+        "ano":  "2025",
+        "valor":  "-79,90"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 10/04",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "1.581,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "70,57"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO DO ED. MARBELLA",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "-2.270,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "-2.334,23"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "-871,48"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "10/04",
+        "ano":  "2025",
+        "valor":  "-216,93"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/04",
+        "data":  "14/04",
+        "ano":  "2025",
+        "valor":  "3.858,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/04",
+        "ano":  "2025",
+        "valor":  "28,45"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/04",
+        "ano":  "2025",
+        "valor":  "39,46"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/04",
+        "ano":  "2025",
+        "valor":  "134,72"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE S/A",
+        "data":  "14/04",
+        "ano":  "2025",
+        "valor":  "-16.468,85"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/04",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "22/04",
+        "ano":  "2025",
+        "valor":  "8,22"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "22/04",
+        "ano":  "2025",
+        "valor":  "-278,18"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --TELEFONICA BRASIL S/",
+        "data":  "22/04",
+        "ano":  "2025",
+        "valor":  "-233,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/04",
+        "ano":  "2025",
+        "valor":  "6,65"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/04",
+        "ano":  "2025",
+        "valor":  "2,75"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/04",
+        "ano":  "2025",
+        "valor":  "38,14"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JR FACILITES SEGURANCA",
+        "data":  "24/04",
+        "ano":  "2025",
+        "valor":  "-437,87"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "24/04",
+        "ano":  "2025",
+        "valor":  "-2.178,67"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "24/04",
+        "ano":  "2025",
+        "valor":  "-492,17"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "170,31"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MISSAO MEDICA INTERNACIONAL",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "29/04",
+        "ano":  "2025",
+        "valor":  "-11.960,90"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/05",
+        "ano":  "2025",
+        "valor":  "84,46"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 02/05",
+        "data":  "02/05",
+        "ano":  "2025",
+        "valor":  "-2.301,60"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/05",
+        "data":  "02/05",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/05",
+        "data":  "02/05",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 02/05",
+        "data":  "02/05",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "06/05",
+        "ano":  "2025",
+        "valor":  "0,51"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/05",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/05",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/05",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/05",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "07/05",
+        "ano":  "2025",
+        "valor":  "1,37"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO",
+        "data":  "07/05",
+        "ano":  "2025",
+        "valor":  "-89,97"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 09/05",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 09/05",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 09/05",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "4.785,64"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 09/05",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 09/05",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 09/05",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-2.355,83"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO DO ED. MARBELLA",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-2.270,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-542,47"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-601,59"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-662,13"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-667,34"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "09/05",
+        "ano":  "2025",
+        "valor":  "-217,97"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "71,41"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "140,30"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "48,62"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "13,77"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "-12.705,32"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "-3.866,27"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "-768,39"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "13/05",
+        "ano":  "2025",
+        "valor":  "-190,99"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/05",
+        "data":  "14/05",
+        "ano":  "2025",
+        "valor":  "3.858,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/05",
+        "ano":  "2025",
+        "valor":  "166,29"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/05",
+        "ano":  "2025",
+        "valor":  "46,03"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/05",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/05",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 16/05",
+        "data":  "16/05",
+        "ano":  "2025",
+        "valor":  "1.581,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "23/05",
+        "ano":  "2025",
+        "valor":  "49,49"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "23/05",
+        "ano":  "2025",
+        "valor":  "-398,98"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "23/05",
+        "ano":  "2025",
+        "valor":  "-2.139,17"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "23/05",
+        "ano":  "2025",
+        "valor":  "-491,22"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "23/05",
+        "ano":  "2025",
+        "valor":  "-278,18"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "39,07"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTIANE SOLIDARIEDADE",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 29/05",
+        "data":  "29/05",
+        "ano":  "2025",
+        "valor":  "-2.301,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/06",
+        "ano":  "2025",
+        "valor":  "58,03"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/06",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/06",
+        "data":  "02/06",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/06",
+        "data":  "02/06",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 02/06",
+        "data":  "02/06",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "04/06",
+        "ano":  "2025",
+        "valor":  "0,41"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/06",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/06",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/06",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/06",
+        "data":  "06/06",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/06",
+        "data":  "06/06",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/06",
+        "data":  "06/06",
+        "ano":  "2025",
+        "valor":  "4.785,64"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/06",
+        "data":  "06/06",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/06",
+        "data":  "06/06",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/06",
+        "data":  "06/06",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/06",
+        "ano":  "2025",
+        "valor":  "12,90"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/06",
+        "ano":  "2025",
+        "valor":  "75,75"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/06",
+        "ano":  "2025",
+        "valor":  "-2.442,82"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/06",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "10/06",
+        "ano":  "2025",
+        "valor":  "-2.255,44"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "10/06",
+        "ano":  "2025",
+        "valor":  "-236,51"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 13/06",
+        "data":  "13/06",
+        "ano":  "2025",
+        "valor":  "3.858,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "63,18"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "89,56"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "128,70"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "63,63"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA VL LOCACOES",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "-90,69"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "-555,00"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "-723,66"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "16/06",
+        "ano":  "2025",
+        "valor":  "-1.243,79"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 17/06",
+        "data":  "17/06",
+        "ano":  "2025",
+        "valor":  "1.581,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/06",
+        "ano":  "2025",
+        "valor":  "6,97"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/06",
+        "ano":  "2025",
+        "valor":  "-477,76"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "23/06",
+        "ano":  "2025",
+        "valor":  "4,13"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "23/06",
+        "ano":  "2025",
+        "valor":  "-278,18"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/06",
+        "ano":  "2025",
+        "valor":  "39,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "25/06",
+        "ano":  "2025",
+        "valor":  "-398,98"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/06",
+        "ano":  "2025",
+        "valor":  "-2.143,96"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/06",
+        "ano":  "2025",
+        "valor":  "36,60"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 27/06",
+        "data":  "27/06",
+        "ano":  "2025",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/07",
+        "ano":  "2025",
+        "valor":  "57,68"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "01/07",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/07",
+        "data":  "01/07",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/07",
+        "data":  "01/07",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 01/07",
+        "data":  "01/07",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/07",
+        "ano":  "2025",
+        "valor":  "0,41"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/07",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/07",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/07",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/07",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/07",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/07",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "4.785,64"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/07",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/07",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/07",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "2.827,16"
+    },
+    {
+        "descricao":  "PAG JUROS S/CAPITAL PRO* B3",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "16,89"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO",
+        "data":  "07/07",
+        "ano":  "2025",
+        "valor":  "-79,90"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "143,55"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "-3.121,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "-2.717,07"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "-542,47"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "-236,50"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "-1.045,22"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "10/07",
+        "ano":  "2025",
+        "valor":  "-289,17"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/07",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "75,22"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "129,51"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "26,54"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "16,76"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/07",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 15/07",
+        "data":  "15/07",
+        "ano":  "2025",
+        "valor":  "1.581,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "18/07",
+        "ano":  "2025",
+        "valor":  "11,67"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "18/07",
+        "ano":  "2025",
+        "valor":  "-477,76"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "18/07",
+        "ano":  "2025",
+        "valor":  "-278,18"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "22/07",
+        "ano":  "2025",
+        "valor":  "1,63"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "22/07",
+        "ano":  "2025",
+        "valor":  "-102,40"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/07",
+        "ano":  "2025",
+        "valor":  "42,33"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "25/07",
+        "ano":  "2025",
+        "valor":  "-398,98"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/07",
+        "ano":  "2025",
+        "valor":  "-2.140,31"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "230,45"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "31/07",
+        "ano":  "2025",
+        "valor":  "-12.871,69"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/08",
+        "ano":  "2025",
+        "valor":  "63,08"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/08",
+        "data":  "01/08",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/08",
+        "data":  "01/08",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 01/08",
+        "data":  "01/08",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "05/08",
+        "ano":  "2025",
+        "valor":  "0,45"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/08",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/08",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/08",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/08",
+        "data":  "06/08",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/08",
+        "data":  "06/08",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/08",
+        "data":  "06/08",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/08",
+        "data":  "06/08",
+        "ano":  "2025",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 06/08",
+        "data":  "06/08",
+        "ano":  "2025",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/08",
+        "data":  "07/08",
+        "ano":  "2025",
+        "valor":  "6.002,36"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/08",
+        "data":  "07/08",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "36,24"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "77,40"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO DO ED. MARBELLA",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "-3.105,44"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "-2.660,22"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "-542,47"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "08/08",
+        "ano":  "2025",
+        "valor":  "-236,51"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/08",
+        "data":  "14/08",
+        "ano":  "2025",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/08",
+        "ano":  "2025",
+        "valor":  "88,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/08",
+        "ano":  "2025",
+        "valor":  "158,22"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/08",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/08",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PIX QR CODE DINAMICO DES: EIXO COWORKING 14/08",
+        "data":  "14/08",
+        "ano":  "2025",
+        "valor":  "-82,51"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/08",
+        "ano":  "2025",
+        "valor":  "16,87"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "15/08",
+        "ano":  "2025",
+        "valor":  "-888,12"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "15/08",
+        "ano":  "2025",
+        "valor":  "-209,84"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/08",
+        "ano":  "2025",
+        "valor":  "7,64"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/08",
+        "ano":  "2025",
+        "valor":  "-477,76"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 25/08",
+        "data":  "25/08",
+        "ano":  "2025",
+        "valor":  "1.581,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/08",
+        "ano":  "2025",
+        "valor":  "17,95"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "25/08",
+        "ano":  "2025",
+        "valor":  "-398,98"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "25/08",
+        "ano":  "2025",
+        "valor":  "-102,50"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/08",
+        "ano":  "2025",
+        "valor":  "-2.152,17"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "45,23"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ABEM",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MISSAO MEDICA INTERNACIONAL",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 29/08",
+        "data":  "29/08",
+        "ano":  "2025",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/09",
+        "ano":  "2025",
+        "valor":  "64,37"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/09",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/09",
+        "data":  "02/09",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 02/09",
+        "data":  "02/09",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 02/09",
+        "data":  "02/09",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "04/09",
+        "ano":  "2025",
+        "valor":  "0,46"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/09",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/09",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/09",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/09",
+        "data":  "05/09",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/09",
+        "data":  "05/09",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/09",
+        "data":  "05/09",
+        "ano":  "2025",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/09",
+        "data":  "05/09",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/09",
+        "data":  "05/09",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/09",
+        "data":  "05/09",
+        "ano":  "2025",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "08/09",
+        "ano":  "2025",
+        "valor":  "11,95"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "08/09",
+        "ano":  "2025",
+        "valor":  "-542,47"
+    },
+    {
+        "descricao":  "PIX QR CODE DINAMICO DES: EIXO COWORKING 08/09",
+        "data":  "08/09",
+        "ano":  "2025",
+        "valor":  "-79,90"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/09",
+        "ano":  "2025",
+        "valor":  "118,83"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "10/09",
+        "ano":  "2025",
+        "valor":  "-3.121,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/09",
+        "ano":  "2025",
+        "valor":  "-2.811,99"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/09",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 12/09",
+        "data":  "12/09",
+        "ano":  "2025",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "44,12"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "168,65"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "80,19"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "82,33"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "15/09",
+        "ano":  "2025",
+        "valor":  "-924,57"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "19/09",
+        "ano":  "2025",
+        "valor":  "13,20"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "19/09",
+        "ano":  "2025",
+        "valor":  "-477,76"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "19/09",
+        "ano":  "2025",
+        "valor":  "-236,51"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/09",
+        "ano":  "2025",
+        "valor":  "5,14"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/09",
+        "ano":  "2025",
+        "valor":  "39,16"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "25/09",
+        "ano":  "2025",
+        "valor":  "-411,90"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/09",
+        "ano":  "2025",
+        "valor":  "-2.080,18"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 30/09",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "1.627,50"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "15,83"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 30/09",
+        "data":  "30/09",
+        "ano":  "2025",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/10",
+        "ano":  "2025",
+        "valor":  "105,97"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/10",
+        "data":  "01/10",
+        "ano":  "2025",
+        "valor":  "-2.186,03"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/10",
+        "data":  "01/10",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/10",
+        "data":  "01/10",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 01/10",
+        "data":  "01/10",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/10",
+        "ano":  "2025",
+        "valor":  "0,19"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/10",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/10",
+        "ano":  "2025",
+        "valor":  "0,65"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/10",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/10",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/10",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/10",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/10",
+        "data":  "06/10",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/10",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "32.156,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/10",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/10",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/10",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/10",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PAG JUROS S/CAPITAL PRO* B3",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "18,17"
+    },
+    {
+        "descricao":  "PIX QR CODE DINAMICO DES: EIXO COWORKING 07/10",
+        "data":  "07/10",
+        "ano":  "2025",
+        "valor":  "-82,32"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "09/10",
+        "ano":  "2025",
+        "valor":  "10,87"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/10",
+        "ano":  "2025",
+        "valor":  "-542,47"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/10",
+        "ano":  "2025",
+        "valor":  "125,49"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/10",
+        "ano":  "2025",
+        "valor":  "-2.739,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO MARBELLA",
+        "data":  "10/10",
+        "ano":  "2025",
+        "valor":  "-3.105,44"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/10",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "10/10",
+        "ano":  "2025",
+        "valor":  "-241,92"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/10",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "115,83"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "3,58"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "192,70"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "14/10",
+        "ano":  "2025",
+        "valor":  "-995,79"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/10",
+        "ano":  "2025",
+        "valor":  "53,09"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "24/10",
+        "ano":  "2025",
+        "valor":  "-411,90"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ENEL/SP ILE ECO LIFE",
+        "data":  "24/10",
+        "ano":  "2025",
+        "valor":  "-42,98"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "24/10",
+        "ano":  "2025",
+        "valor":  "-2.149,95"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "153,40"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "103,96"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA ASSOCIACAO SANTO EXPEDITO",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "29/10",
+        "ano":  "2025",
+        "valor":  "-13.028,03"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "31/10",
+        "ano":  "2025",
+        "valor":  "43,94"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 31/10",
+        "data":  "31/10",
+        "ano":  "2025",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/11",
+        "ano":  "2025",
+        "valor":  "58,98"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 03/11",
+        "data":  "03/11",
+        "ano":  "2025",
+        "valor":  "-557,33"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 03/11",
+        "data":  "03/11",
+        "ano":  "2025",
+        "valor":  "-576,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 03/11",
+        "data":  "03/11",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 03/11",
+        "data":  "03/11",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "04/11",
+        "ano":  "2025",
+        "valor":  "0,19"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/11",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "05/11",
+        "ano":  "2025",
+        "valor":  "0,61"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/11",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/11",
+        "ano":  "2025",
+        "valor":  "-8,08"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/11",
+        "ano":  "2025",
+        "valor":  "-8,35"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "05/11",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/11",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/11",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/11",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/11",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/11",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/11",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO TECNICA",
+        "data":  "07/11",
+        "ano":  "2025",
+        "valor":  "-82,29"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/11",
+        "ano":  "2025",
+        "valor":  "137,47"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/11",
+        "ano":  "2025",
+        "valor":  "-2.711,29"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO MARBELLA",
+        "data":  "10/11",
+        "ano":  "2025",
+        "valor":  "-3.121,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/11",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "10/11",
+        "ano":  "2025",
+        "valor":  "-236,51"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "10/11",
+        "ano":  "2025",
+        "valor":  "-542,01"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/11",
+        "data":  "14/11",
+        "ano":  "2025",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/11",
+        "ano":  "2025",
+        "valor":  "200,94"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/11",
+        "ano":  "2025",
+        "valor":  "90,60"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/11",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/11",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 17/11",
+        "data":  "17/11",
+        "ano":  "2025",
+        "valor":  "1.627,50"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "19/11",
+        "ano":  "2025",
+        "valor":  "11,96"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "19/11",
+        "ano":  "2025",
+        "valor":  "-599,75"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/11",
+        "ano":  "2025",
+        "valor":  "25,04"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/11",
+        "ano":  "2025",
+        "valor":  "27,86"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "25/11",
+        "ano":  "2025",
+        "valor":  "-411,90"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/11",
+        "ano":  "2025",
+        "valor":  "-2.161,70"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/11",
+        "ano":  "2025",
+        "valor":  "10,37"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/11",
+        "ano":  "2025",
+        "valor":  "6,10"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "27/11",
+        "ano":  "2025",
+        "valor":  "-872,64"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "28/11",
+        "ano":  "2025",
+        "valor":  "43,96"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO DE ASSISTENCIA A CRIANCA",
+        "data":  "28/11",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "28/11",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "28/11",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "28/11",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 28/11",
+        "data":  "28/11",
+        "ano":  "2025",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/12",
+        "ano":  "2025",
+        "valor":  "80,38"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/12",
+        "data":  "01/12",
+        "ano":  "2025",
+        "valor":  "-1.593,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/12",
+        "data":  "01/12",
+        "ano":  "2025",
+        "valor":  "-863,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 01/12",
+        "data":  "01/12",
+        "ano":  "2025",
+        "valor":  "-330,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 01/12",
+        "data":  "01/12",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/12",
+        "ano":  "2025",
+        "valor":  "0,19"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/12",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/12",
+        "ano":  "2025",
+        "valor":  "11,76"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/12",
+        "ano":  "2025",
+        "valor":  "-4,78"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/12",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/12",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/12",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "03/12",
+        "ano":  "2025",
+        "valor":  "-590,85"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 04/12",
+        "data":  "04/12",
+        "ano":  "2025",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 04/12",
+        "data":  "04/12",
+        "ano":  "2025",
+        "valor":  "1.722,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 04/12",
+        "data":  "04/12",
+        "ano":  "2025",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 04/12",
+        "data":  "04/12",
+        "ano":  "2025",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/12",
+        "data":  "05/12",
+        "ano":  "2025",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 05/12",
+        "data":  "05/12",
+        "ano":  "2025",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/12",
+        "ano":  "2025",
+        "valor":  "161,64"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "10/12",
+        "ano":  "2025",
+        "valor":  "-3.424,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "10/12",
+        "ano":  "2025",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "10/12",
+        "ano":  "2025",
+        "valor":  "-3.105,44"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "10/12",
+        "ano":  "2025",
+        "valor":  "-236,96"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "10/12",
+        "ano":  "2025",
+        "valor":  "-1.194,95"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 12/12",
+        "data":  "12/12",
+        "ano":  "2025",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 12/12",
+        "data":  "12/12",
+        "ano":  "2025",
+        "valor":  "1.627,50"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/12",
+        "ano":  "2025",
+        "valor":  "113,53"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/12",
+        "ano":  "2025",
+        "valor":  "203,85"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "15/12",
+        "ano":  "2025",
+        "valor":  "66,20"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "15/12",
+        "ano":  "2025",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "15/12",
+        "ano":  "2025",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO",
+        "data":  "15/12",
+        "ano":  "2025",
+        "valor":  "-82,29"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "19/12",
+        "ano":  "2025",
+        "valor":  "65,83"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "19/12",
+        "ano":  "2025",
+        "valor":  "-411,90"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "19/12",
+        "ano":  "2025",
+        "valor":  "-574,41"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 19/12",
+        "data":  "19/12",
+        "ano":  "2025",
+        "valor":  "-730,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: Rosiane Magalhaes 19/12",
+        "data":  "19/12",
+        "ano":  "2025",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "23/12",
+        "ano":  "2025",
+        "valor":  "0,40"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "23/12",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "23/12",
+        "ano":  "2025",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "25,98"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "24,49"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA INSTITUTO ANIMAIS DE RUA",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-35,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MAPAA",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA FUNDO CRISTAO DE SOLIDARIEDADE",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-25,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-2.148,62"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-326,86"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DETRAN/DF",
+        "data":  "24/12",
+        "ano":  "2025",
+        "valor":  "-123,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/01",
+        "ano":  "2026",
+        "valor":  "33,11"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 02/01",
+        "data":  "02/01",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ALEXANDRE AUGUSTO REI 02/01",
+        "data":  "02/01",
+        "ano":  "2026",
+        "valor":  "-276,64"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "06/01",
+        "ano":  "2026",
+        "valor":  "0,25"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/01",
+        "ano":  "2026",
+        "valor":  "-4,01"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/01",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/01",
+        "data":  "07/01",
+        "ano":  "2026",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 07/01",
+        "data":  "07/01",
+        "ano":  "2026",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/01",
+        "data":  "08/01",
+        "ano":  "2026",
+        "valor":  "1.800,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/01",
+        "data":  "08/01",
+        "ano":  "2026",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/01",
+        "data":  "08/01",
+        "ano":  "2026",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/01",
+        "data":  "08/01",
+        "ano":  "2026",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/01",
+        "data":  "08/01",
+        "ano":  "2026",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "09/01",
+        "ano":  "2026",
+        "valor":  "0,19"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "09/01",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PAG JUROS S/CAPITAL PRO* B3",
+        "data":  "12/01",
+        "ano":  "2026",
+        "valor":  "36,45"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/01",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "428,82"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA BRADESCO SAUDE",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-18.992,58"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA MEDICOS SEM FRONTEIRAS",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-111,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA COTA MIL",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-107,13"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ILE ECO LIFE",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-3.015,74"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO ED. MARBELLA",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-2.753,56"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA TAXA DE LOCACAO DA TECNICA",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-82,29"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-255,51"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "14/01",
+        "ano":  "2026",
+        "valor":  "-995,99"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 16/01",
+        "data":  "16/01",
+        "ano":  "2026",
+        "valor":  "3.255,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/01",
+        "ano":  "2026",
+        "valor":  "9,15"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/01",
+        "ano":  "2026",
+        "valor":  "-159,55"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DOC.ARREC.DO ESOCIAL",
+        "data":  "20/01",
+        "ano":  "2026",
+        "valor":  "-284,45"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "22/01",
+        "ano":  "2026",
+        "valor":  "19,98"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "22/01",
+        "ano":  "2026",
+        "valor":  "-237,74"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "22/01",
+        "ano":  "2026",
+        "valor":  "-209,84"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "22/01",
+        "ano":  "2026",
+        "valor":  "-242,53"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "22/01",
+        "ano":  "2026",
+        "valor":  "-257,35"
+    },
+    {
+        "descricao":  "DEVOLUCAO PIX REM: DANILA NUNES DA ROCHA 26/01",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "4.491,83"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "70,57"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "47,59"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "32,69"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA JRS FACILITES",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "-463,55"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "-2.243,82"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 26/01",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "-4.491,83"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANILA NUNES DA ROCHA 26/01",
+        "data":  "26/01",
+        "ano":  "2026",
+        "valor":  "-4.491,83"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "28/01",
+        "ano":  "2026",
+        "valor":  "0,41"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "28/01",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "28/01",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/01",
+        "ano":  "2026",
+        "valor":  "175,76"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/01",
+        "ano":  "2026",
+        "valor":  "131,42"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA UNICEF",
+        "data":  "29/01",
+        "ano":  "2026",
+        "valor":  "-30,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "29/01",
+        "ano":  "2026",
+        "valor":  "-13.744,35"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 29/01",
+        "data":  "29/01",
+        "ano":  "2026",
+        "valor":  "-2.311,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/02",
+        "ano":  "2026",
+        "valor":  "27,87"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "02/02",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ROSIANE MAGALHAES 02/02",
+        "data":  "02/02",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "04/02",
+        "ano":  "2026",
+        "valor":  "0,18"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/02",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/02",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/02",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "1.800,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/02",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/02",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/02",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/02",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "06/02",
+        "ano":  "2026",
+        "valor":  "-83,90"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "09/02",
+        "ano":  "2026",
+        "valor":  "10,67"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/02",
+        "ano":  "2026",
+        "valor":  "-575,15"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/02",
+        "ano":  "2026",
+        "valor":  "97,50"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/02",
+        "ano":  "2026",
+        "valor":  "-105,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/02",
+        "ano":  "2026",
+        "valor":  "-2.469,18"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/02",
+        "ano":  "2026",
+        "valor":  "-2.452,49"
+    },
+    {
+        "descricao":  "CONTA DE TELEFONE INTERNET --VIVO/DF",
+        "data":  "10/02",
+        "ano":  "2026",
+        "valor":  "-161,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 13/02",
+        "data":  "13/02",
+        "ano":  "2026",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "13/02",
+        "ano":  "2026",
+        "valor":  "-5,11"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "19/02",
+        "ano":  "2026",
+        "valor":  "17,61"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "19/02",
+        "ano":  "2026",
+        "valor":  "-879,34"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "20/02",
+        "ano":  "2026",
+        "valor":  "17,43"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LUIZ FERNANDO RIBEIRO 20/02",
+        "data":  "20/02",
+        "ano":  "2026",
+        "valor":  "-760,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: FRANCISCO PEREIRA GON 20/02",
+        "data":  "20/02",
+        "ano":  "2026",
+        "valor":  "-100,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "23/02",
+        "ano":  "2026",
+        "valor":  "34,53"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --DETRAN/DF",
+        "data":  "23/02",
+        "ano":  "2026",
+        "valor":  "-106,26"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "23/02",
+        "ano":  "2026",
+        "valor":  "-1.577,01"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/02",
+        "ano":  "2026",
+        "valor":  "0,24"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "24/02",
+        "ano":  "2026",
+        "valor":  "-1,75"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "24/02",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/02",
+        "ano":  "2026",
+        "valor":  "104,14"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA PAG COBRANCA NET EMPRESA",
+        "data":  "25/02",
+        "ano":  "2026",
+        "valor":  "-439,87"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/02",
+        "ano":  "2026",
+        "valor":  "-2.102,74"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 25/02",
+        "data":  "25/02",
+        "ano":  "2026",
+        "valor":  "-2.414,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/02",
+        "ano":  "2026",
+        "valor":  "0,21"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "27/02",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/03",
+        "ano":  "2026",
+        "valor":  "34,79"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LEILA CAPUZO G DE BAR 02/03",
+        "data":  "02/03",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "04/03",
+        "ano":  "2026",
+        "valor":  "0,22"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "04/03",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/03",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/03",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "1.800,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/03",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/03",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/03",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 06/03",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "06/03",
+        "ano":  "2026",
+        "valor":  "-83,90"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "09/03",
+        "ano":  "2026",
+        "valor":  "13,21"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "09/03",
+        "ano":  "2026",
+        "valor":  "-575,15"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 10/03",
+        "data":  "10/03",
+        "ano":  "2026",
+        "valor":  "984,73"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/03",
+        "ano":  "2026",
+        "valor":  "54,83"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/03",
+        "ano":  "2026",
+        "valor":  "44,57"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/03",
+        "ano":  "2026",
+        "valor":  "-105,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/03",
+        "ano":  "2026",
+        "valor":  "-2.744,57"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/03",
+        "ano":  "2026",
+        "valor":  "-2.435,88"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 13/03",
+        "data":  "13/03",
+        "ano":  "2026",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "23/03",
+        "ano":  "2026",
+        "valor":  "7,19"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "23/03",
+        "ano":  "2026",
+        "valor":  "-228,04"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "23/03",
+        "ano":  "2026",
+        "valor":  "-57,69"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/03",
+        "ano":  "2026",
+        "valor":  "63,81"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/03",
+        "ano":  "2026",
+        "valor":  "60,47"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "25/03",
+        "ano":  "2026",
+        "valor":  "-439,87"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "25/03",
+        "ano":  "2026",
+        "valor":  "-92,54"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "25/03",
+        "ano":  "2026",
+        "valor":  "-1.919,33"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 25/03",
+        "data":  "25/03",
+        "ano":  "2026",
+        "valor":  "-2.414,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/03",
+        "ano":  "2026",
+        "valor":  "0,26"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "27/03",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "02/04",
+        "ano":  "2026",
+        "valor":  "61,26"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: DANIELA NUNES FERREIR 02/04",
+        "data":  "02/04",
+        "ano":  "2026",
+        "valor":  "-680,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LEILA CAPUZO G DE BAR 02/04",
+        "data":  "02/04",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "06/04",
+        "ano":  "2026",
+        "valor":  "22,61"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "06/04",
+        "ano":  "2026",
+        "valor":  "-83,90"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: Antônio Gildo Franca 06/04",
+        "data":  "06/04",
+        "ano":  "2026",
+        "valor":  "-750,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2026",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2026",
+        "valor":  "1.777,72"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2026",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 07/04",
+        "data":  "07/04",
+        "ano":  "2026",
+        "valor":  "2.243,06"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "07/04",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "07/04",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/04",
+        "data":  "08/04",
+        "ano":  "2026",
+        "valor":  "4.633,50"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/04",
+        "data":  "08/04",
+        "ano":  "2026",
+        "valor":  "3.340,12"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "08/04",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/04",
+        "ano":  "2026",
+        "valor":  "15,75"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/04",
+        "ano":  "2026",
+        "valor":  "89,78"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/04",
+        "ano":  "2026",
+        "valor":  "56,37"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/04",
+        "ano":  "2026",
+        "valor":  "-3.324,77"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/04",
+        "ano":  "2026",
+        "valor":  "-105,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA CONDOMINIO MARBELLA",
+        "data":  "10/04",
+        "ano":  "2026",
+        "valor":  "-2.449,68"
+    },
+    {
+        "descricao":  "PAG JUROS S/CAPITAL PRO* B3",
+        "data":  "13/04",
+        "ano":  "2026",
+        "valor":  "34,03"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "13/04",
+        "ano":  "2026",
+        "valor":  "6,62"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "13/04",
+        "ano":  "2026",
+        "valor":  "-251,85"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "13/04",
+        "ano":  "2026",
+        "valor":  "-24,24"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 14/04",
+        "data":  "14/04",
+        "ano":  "2026",
+        "valor":  "4.340,14"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "22/04",
+        "ano":  "2026",
+        "valor":  "3,73"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "22/04",
+        "ano":  "2026",
+        "valor":  "-89,85"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "22/04",
+        "ano":  "2026",
+        "valor":  "-39,62"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "23/04",
+        "ano":  "2026",
+        "valor":  "17,48"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "23/04",
+        "ano":  "2026",
+        "valor":  "-601,72"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/04",
+        "ano":  "2026",
+        "valor":  "45,98"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/04",
+        "ano":  "2026",
+        "valor":  "26,59"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "24/04",
+        "ano":  "2026",
+        "valor":  "-439,87"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "24/04",
+        "ano":  "2026",
+        "valor":  "-2.292,08"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/04",
+        "ano":  "2026",
+        "valor":  "399,56"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "27/04",
+        "ano":  "2026",
+        "valor":  "-13.285,65"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 27/04",
+        "data":  "27/04",
+        "ano":  "2026",
+        "valor":  "-2.414,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/04",
+        "ano":  "2026",
+        "valor":  "0,26"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "29/04",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "04/05",
+        "ano":  "2026",
+        "valor":  "42,25"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LEILA CAPUZO G DE BAR 04/05",
+        "data":  "04/05",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "05/05",
+        "ano":  "2026",
+        "valor":  "17,56"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "05/05",
+        "ano":  "2026",
+        "valor":  "-83,90"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "05/05",
+        "ano":  "2026",
+        "valor":  "-575,15"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "06/05",
+        "ano":  "2026",
+        "valor":  "0,27"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "06/05",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "07/05",
+        "ano":  "2026",
+        "valor":  "66,81"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "07/05",
+        "ano":  "2026",
+        "valor":  "-2.463,60"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/05",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "32.200,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/05",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "1.800,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/05",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "4.656,04"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/05",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/05",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "1.757,74"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/05",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "2.951,36"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "-2.813,11"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "-105,00"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "-2.435,88"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "08/05",
+        "ano":  "2026",
+        "valor":  "-743,26"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 15/05",
+        "data":  "15/05",
+        "ano":  "2026",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "15/05",
+        "ano":  "2026",
+        "valor":  "-305,82"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --ENEL DISTRIBUICAO/SP",
+        "data":  "15/05",
+        "ano":  "2026",
+        "valor":  "-38,55"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "19/05",
+        "ano":  "2026",
+        "valor":  "15,68"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "19/05",
+        "ano":  "2026",
+        "valor":  "-450,65"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "19/05",
+        "ano":  "2026",
+        "valor":  "-89,85"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "21/05",
+        "ano":  "2026",
+        "valor":  "123,48"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "21/05",
+        "ano":  "2026",
+        "valor":  "-2.093,71"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 21/05",
+        "data":  "21/05",
+        "ano":  "2026",
+        "valor":  "-2.093,71"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/05",
+        "ano":  "2026",
+        "valor":  "9,91"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "25/05",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 25/05",
+        "data":  "25/05",
+        "ano":  "2026",
+        "valor":  "-320,89"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "27/05",
+        "ano":  "2026",
+        "valor":  "0,30"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "27/05",
+        "ano":  "2026",
+        "valor":  "-4,65"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/06",
+        "ano":  "2026",
+        "valor":  "49,66"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LEILA CAPUZO G DE BAR 01/06",
+        "data":  "01/06",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/06",
+        "ano":  "2026",
+        "valor":  "0,32"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/06",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/06",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "31.626,13"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/06",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "1.800,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/06",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "5.394,00"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/06",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "3.362,40"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/06",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "1.780,02"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 08/06",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "2.929,08"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "-83,90"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --PMSP SP",
+        "data":  "08/06",
+        "ano":  "2026",
+        "valor":  "-575,15"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "10/06",
+        "ano":  "2026",
+        "valor":  "174,34"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/06",
+        "ano":  "2026",
+        "valor":  "-2.799,40"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA PAG COBRANCA NET EMPRESA",
+        "data":  "10/06",
+        "ano":  "2026",
+        "valor":  "-2.449,68"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "10/06",
+        "ano":  "2026",
+        "valor":  "-105,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "12/06",
+        "ano":  "2026",
+        "valor":  "23,87"
+    },
+    {
+        "descricao":  "CONTA DE LUZ INTERNET --CEB DISTRIBUICAO S.A",
+        "data":  "12/06",
+        "ano":  "2026",
+        "valor":  "-722,59"
+    },
+    {
+        "descricao":  "PIX RECEBIDO REM: RRO EMPREENDIMENTOS I 15/06",
+        "data":  "15/06",
+        "ano":  "2026",
+        "valor":  "4.416,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: CRISTIANA JOSEFA FERR 15/06",
+        "data":  "15/06",
+        "ano":  "2026",
+        "valor":  "-2.080,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: D PECAS E ACESSORIOS 15/06",
+        "data":  "15/06",
+        "ano":  "2026",
+        "valor":  "-384,87"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "16/06",
+        "ano":  "2026",
+        "valor":  "14,07"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: MARILEIDE SOUZA ALMEI 16/06",
+        "data":  "16/06",
+        "ano":  "2026",
+        "valor":  "-250,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: CLOVES RODRIGUES CORR 16/06",
+        "data":  "16/06",
+        "ano":  "2026",
+        "valor":  "-120,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: CRISTIANA JOSEFA FERR 16/06",
+        "data":  "16/06",
+        "ano":  "2026",
+        "valor":  "-50,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "132,98"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "-5,58"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "-2.463,60"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --SEFAZ/DF",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "-743,26"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "-345,20"
+    },
+    {
+        "descricao":  "CONTA DE AGUA E ESGOTO INTERNET --CAESB/DF",
+        "data":  "17/06",
+        "ano":  "2026",
+        "valor":  "-373,82"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "2,82"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "15,68"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "-450,65"
+    },
+    {
+        "descricao":  "PAGTO ELETRON COBRANCA 30",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "-89,85"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "-1,75"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "-1,75"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "18/06",
+        "ano":  "2026",
+        "valor":  "-3,62"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "22/06",
+        "ano":  "2026",
+        "valor":  "96,21"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "22/06",
+        "ano":  "2026",
+        "valor":  "88,32"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: ALEXANDRE AUGUSTO REI 22/06",
+        "data":  "22/06",
+        "ano":  "2026",
+        "valor":  "-229,65"
+    },
+    {
+        "descricao":  "PIX QR CODE DINAMICO DES: JUSTICA DO DISTRITO F 22/06",
+        "data":  "22/06",
+        "ano":  "2026",
+        "valor":  "-5.623,62"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "24/06",
+        "ano":  "2026",
+        "valor":  "132,52"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "24/06",
+        "ano":  "2026",
+        "valor":  "-3,32"
+    },
+    {
+        "descricao":  "PAGTO ELETRONICO TRIBUTO INTERNET --RECEITA FEDERAL/SP",
+        "data":  "24/06",
+        "ano":  "2026",
+        "valor":  "-2.072,98"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: VALMIRIM GARCES DE ME 24/06",
+        "data":  "24/06",
+        "ano":  "2026",
+        "valor":  "-2.414,60"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/06",
+        "ano":  "2026",
+        "valor":  "201,68"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "25/06",
+        "ano":  "2026",
+        "valor":  "271,85"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LUIZ FERNANDO RIBEIRO 25/06",
+        "data":  "25/06",
+        "ano":  "2026",
+        "valor":  "-8.000,00"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: MAURICIO RIBEIRO DE B 25/06",
+        "data":  "25/06",
+        "ano":  "2026",
+        "valor":  "-8.000,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "26/06",
+        "ano":  "2026",
+        "valor":  "0,30"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "26/06",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "29/06",
+        "ano":  "2026",
+        "valor":  "0,58"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "29/06",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "29/06",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "01/07",
+        "ano":  "2026",
+        "valor":  "48,67"
+    },
+    {
+        "descricao":  "PIX ENVIADO DES: LEILA CAPUZO G DE BAR 01/07",
+        "data":  "01/07",
+        "ano":  "2026",
+        "valor":  "-1.600,00"
+    },
+    {
+        "descricao":  "RENTAB.INVEST FACILCRED*",
+        "data":  "03/07",
+        "ano":  "2026",
+        "valor":  "0,31"
+    },
+    {
+        "descricao":  "TARIFA BANCARIA TRANSF PGTO PIX",
+        "data":  "03/07",
+        "ano":  "2026",
+        "valor":  "-9,80"
+    }
+]
+
+;
+const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const CAT_NAMES = {caesb:'CAESB',luz:'Luz (CEB/ENEL)',saude:'Saude',condominio:'Condominio',tributos:'Tributos',doacoes:'Doacoes',pix_recebido:'PIX Recebido',pix_enviado:'PIX Enviado',investimento:'Investimento',servicos:'Servicos',tarifas:'Tarifas',telefone:'Telefone',coworking:'Coworking',outros:'Outros'};
+
+function parseBR(v){return parseFloat(v.replace(/\./g,'').replace(',','.'))||0;}
+function fmtBRL(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+
+function categorize(desc){
+var d=desc.toUpperCase();
+if(d.indexOf('CAESB')!==-1)return'caesb';
+if(d.indexOf('CEB DISTRIBUICAO')!==-1||d.indexOf('ENEL')!==-1)return'luz';
+if(d.indexOf('BRADESCO SAUDE')!==-1)return'saude';
+if(d.indexOf('CONDOMINIO')!==-1)return'condominio';
+if(d.indexOf('TRIBUTO')!==-1||d.indexOf('DARF')!==-1||d.indexOf('SEFAZ')!==-1||d.indexOf('RECEITA FEDERAL')!==-1||d.indexOf('PMSP')!==-1||d.indexOf('DETRAN')!==-1||d.indexOf('ESOCIAL')!==-1)return'tributos';
+if(d.indexOf('FUNDO')!==-1||d.indexOf('UNICEF')!==-1||d.indexOf('MEDICOS')!==-1||d.indexOf('ASSOCIACAO')!==-1||d.indexOf('ANIMAIS')!==-1||d.indexOf('MAPAA')!==-1||d.indexOf('ABEM')!==-1||d.indexOf('MISSAO')!==-1)return'doacoes';
+if(d.indexOf('PIX RECEBIDO')!==-1||d.indexOf('DEVOLUCAO PIX REM')!==-1)return'pix_recebido';
+if(d.indexOf('PIX ENVIADO')!==-1||d.indexOf('PIX QR CODE')!==-1)return'pix_enviado';
+if(d.indexOf('RENTAB.INVEST')!==-1||d.indexOf('FACILCRED')!==-1||d.indexOf('PAG JUROS')!==-1)return'investimento';
+if(d.indexOf('JRS FACILITES')!==-1||d.indexOf('JR FACILITES')!==-1||d.indexOf('SERVICOS CONTABEIS')!==-1||d.indexOf('TAXA DE LOCACAO')!==-1||d.indexOf('COTA MIL')!==-1||d.indexOf('BRADESCO NET')!==-1||d.indexOf('LOCACAO TECNICA')!==-1||d.indexOf('VL LOCACOES')!==-1||d.indexOf('LOCACAO DA TECNICA')!==-1)return'servicos';
+if(d.indexOf('TARIFA BANCARIA')!==-1)return'tarifas';
+if(d.indexOf('TELEFONE')!==-1||d.indexOf('TELEFONICA')!==-1||d.indexOf('VIVO')!==-1)return'telefone';
+if(d.indexOf('COWORK')!==-1||d.indexOf('OPERADOR NACIONAL')!==-1||d.indexOf('W2M AUDITORIA')!==-1||d.indexOf('BEKARI')!==-1)return'coworking';
+return'outros';
+}
+
+var ALL_DATA=DATA.map(function(r){return Object.assign({},r,{valorNum:parseBR(r.valor),categoria:categorize(r.descricao)});});
+
+var barChartInst, doughnutInst, caesbLineInst, luzLineInst;
+var currentPage=1, sortCol='data', sortDir=1, perPage=20;
+
+function getFiltered(){
+var ano=document.getElementById('filterAno').value;
+var mes=document.getElementById('filterMes').value;
+var cat=document.getElementById('filterCategoria').value;
+var search=document.getElementById('filterSearch').value.toUpperCase();
+return ALL_DATA.filter(function(r){
+if(ano!=='todos'&&r.ano!==ano)return false;
+if(mes!=='todos'&&r.data.substring(3,5)!==mes)return false;
+if(cat!=='todos'&&r.categoria!==cat)return false;
+if(search&&r.descricao.toUpperCase().indexOf(search)===-1)return false;
+return true;
+});
+}
+
+function getMonthIdx(r){return parseInt(r.data.substring(3,5),10)-1;}
+
+function renderSummary(filtered){
+var receitas=0,despesas=0,caesbTotal=0,luzTotal=0;
+var caesbCount=0,luzCount=0,recCount=0,desCount=0;
+filtered.forEach(function(r){
+if(r.valorNum>0){receitas+=r.valorNum;recCount++;}
+else{despesas+=r.valorNum;desCount++;}
+if(r.categoria==='caesb'){caesbTotal+=r.valorNum;caesbCount++;}
+if(r.categoria==='luz'){luzTotal+=r.valorNum;luzCount++;}
+});
+var saldo=receitas+despesas;
+
+document.getElementById('summaryCards').innerHTML=
+'<div class="card green"><div class="card-icon">&#11014;</div><div class="card-label">Receitas</div><div class="card-value positive">'+fmtBRL(receitas)+'</div><div class="card-sub">'+recCount+' lancamentos</div></div>'+
+'<div class="card red"><div class="card-icon">&#11015;</div><div class="card-label">Despesas</div><div class="card-value negative">'+fmtBRL(despesas)+'</div><div class="card-sub">'+desCount+' lancamentos</div></div>'+
+'<div class="card blue"><div class="card-icon">&#9878;</div><div class="card-label">Saldo</div><div class="card-value" style="color:'+(saldo>=0?'var(--green)':'var(--red)')+'">'+fmtBRL(saldo)+'</div><div class="card-sub">Receitas - Despesas</div></div>'+
+'<div class="card cyan"><div class="card-icon">&#128167;</div><div class="card-label">CAESB Total</div><div class="card-value" style="color:var(--cyan)">'+fmtBRL(Math.abs(caesbTotal))+'</div><div class="card-sub">'+caesbCount+' lancamentos</div></div>'+
+'<div class="card amber"><div class="card-icon">&#9889;</div><div class="card-label">CEB/ENEL Total</div><div class="card-value" style="color:var(--amber)">'+fmtBRL(Math.abs(luzTotal))+'</div><div class="card-sub">'+luzCount+' lancamentos</div></div>';
+
+renderHighlight(filtered);
+}
+
+function renderHighlight(filtered){
+var caesb=filtered.filter(function(r){return r.categoria==='caesb';});
+var luz=filtered.filter(function(r){return r.categoria==='luz';});
+var months12=['01','02','03','04','05','06','07','08','09','10','11','12'];
+
+function miniBars(records,cls){
+var byMonth={};
+records.forEach(function(r){var m=getMonthIdx(r);byMonth[m]=(byMonth[m]||0)+Math.abs(r.valorNum);});
+var vals=months12.map(function(_,i){return byMonth[i]||0;});
+var max=Math.max.apply(null,vals.concat([1]));
+var bars=vals.map(function(v){return '<div class="mini-bar '+cls+'" style="height:'+Math.max((v/max)*100,2)+'%"></div>';}).join('');
+var labels=months12.map(function(_,i){return '<span>'+MONTHS[i].charAt(0)+'</span>';}).join('');
+return '<div class="mini-chart">'+bars+'</div><div style="display:flex;justify-content:space-between;font-size:0.55rem;color:var(--text-muted);margin-top:4px">'+labels+'</div>';
+}
+
+var caesbTotal=0,luzTotalAbs=0;
+caesb.forEach(function(r){caesbTotal+=Math.abs(r.valorNum);});
+luz.forEach(function(r){luzTotalAbs+=Math.abs(r.valorNum);});
+var caesbAvg=caesb.length>0?caesbTotal/caesb.length:0;
+var luzAvg=luz.length>0?luzTotalAbs/luz.length:0;
+
+document.getElementById('highlightSection').innerHTML=
+'<div class="highlight-card" style="border-top:2px solid var(--cyan)">'+
+'<h3><span class="dot" style="background:var(--cyan)"></span>CAESB - Agua e Esgoto</h3>'+
+'<div class="highlight-stats">'+
+'<div class="highlight-stat"><div class="hs-label">Total Pago</div><div class="hs-value" style="color:var(--cyan)">'+fmtBRL(caesbTotal)+'</div></div>'+
+'<div class="highlight-stat"><div class="hs-label">Lancamentos</div><div class="hs-value">'+caesb.length+'</div></div>'+
+'<div class="highlight-stat"><div class="hs-label">Media Mensal</div><div class="hs-value">'+fmtBRL(caesbAvg)+'</div></div>'+
+'<div class="highlight-stat"><div class="hs-label">Media por Lanc.</div><div class="hs-value">'+(caesb.length>0?fmtBRL(caesbTotal/caesb.length):'-')+'</div></div>'+
+'</div>'+miniBars(caesb,'cyan-bar')+'</div>'+
+'<div class="highlight-card" style="border-top:2px solid var(--amber)">'+
+'<h3><span class="dot" style="background:var(--amber)"></span>CEB/ENEL - Luz</h3>'+
+'<div class="highlight-stats">'+
+'<div class="highlight-stat"><div class="hs-label">Total Pago</div><div class="hs-value" style="color:var(--amber)">'+fmtBRL(luzTotalAbs)+'</div></div>'+
+'<div class="highlight-stat"><div class="hs-label">Lancamentos</div><div class="hs-value">'+luz.length+'</div></div>'+
+'<div class="highlight-stat"><div class="hs-label">Media Mensal</div><div class="hs-value">'+fmtBRL(luzAvg)+'</div></div>'+
+'<div class="highlight-stat"><div class="hs-label">Media por Lanc.</div><div class="hs-value">'+(luz.length>0?fmtBRL(luzTotalAbs/luz.length):'-')+'</div></div>'+
+'</div>'+miniBars(luz,'amber-bar')+'</div>';
+}
+
+function renderBarChart(filtered){
+var years=[];
+filtered.forEach(function(r){if(years.indexOf(r.ano)===-1)years.push(r.ano);});
+years.sort();
+var monthlyData={};
+years.forEach(function(y){monthlyData[y]={rec:[0,0,0,0,0,0,0,0,0,0,0,0],des:[0,0,0,0,0,0,0,0,0,0,0,0]};});
+filtered.forEach(function(r){
+var y=r.ano,m=getMonthIdx(r);
+if(monthlyData[y]){
+if(r.valorNum>0)monthlyData[y].rec[m]+=r.valorNum;
+else monthlyData[y].des[m]+=r.valorNum;
+}
+});
+var colors=['rgba(0,230,118,0.7)','rgba(255,82,82,0.7)'];
+var borderColors=['#00e676','#ff5252'];
+var recSets=years.map(function(y,i){return{label:'Receitas '+y,data:monthlyData[y].rec,backgroundColor:'rgba(0,230,118,0.7)',borderColor:'#00e676',borderWidth:1,borderRadius:4};});
+var desSets=years.map(function(y,i){return{label:'Despesas '+y,data:monthlyData[y].des.map(function(v){return Math.abs(v);}),backgroundColor:'rgba(255,82,82,0.7)',borderColor:'#ff5252',borderWidth:1,borderRadius:4};});
+if(barChartInst)barChartInst.destroy();
+barChartInst=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:MONTHS,datasets:recSets.concat(desSets)},options:{animation:false,responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#8888aa',font:{family:'Inter',size:11}}}},scales:{x:{ticks:{color:'#8888aa',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8888aa',font:{size:10},callback:function(v){return 'R$ '+(v/1000).toFixed(0)+'k';}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+}
+
+function renderDoughnut(filtered){
+var despesas=filtered.filter(function(r){return r.valorNum<0;});
+var catTotals={};
+despesas.forEach(function(r){catTotals[r.categoria]=(catTotals[r.categoria]||0)+Math.abs(r.valorNum);});
+var cats=Object.keys(catTotals).sort(function(a,b){return catTotals[b]-catTotals[a];});
+var colors=['#ff5252','#ce93d8','#ffb74d','#f48fb1','#ef9a9a','#69f0ae','#90caf9','#bdbdbd','#80deea','#bcaaa4','#18ffff','#ffd740','#e040fb','#9e9e9e'];
+if(doughnutInst)doughnutInst.destroy();
+doughnutInst=new Chart(document.getElementById('doughnutChart'),{type:'doughnut',data:{labels:cats.map(function(c){return CAT_NAMES[c]||c;}),datasets:[{data:cats.map(function(c){return catTotals[c];}),backgroundColor:colors.slice(0,cats.length),borderWidth:0}]},options:{animation:false,responsive:true,maintainAspectRatio:true,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#8888aa',font:{family:'Inter',size:10},padding:6}}}}});
+}
+
+function renderLineChart(records,canvasId,color,label){
+var byMonth=[0,0,0,0,0,0,0,0,0,0,0,0];
+records.forEach(function(r){var m=getMonthIdx(r);byMonth[m]+=Math.abs(r.valorNum);});
+if(canvasId==='caesbLine'&&caesbLineInst)caesbLineInst.destroy();
+if(canvasId==='luzLine'&&luzLineInst)luzLineInst.destroy();
+var inst=new Chart(document.getElementById(canvasId),{type:'line',data:{labels:MONTHS,datasets:[{label:label,data:byMonth,borderColor:color,backgroundColor:color+'33',fill:true,tension:0.4,pointBackgroundColor:color,pointRadius:3,pointHoverRadius:5}]},options:{animation:false,responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#8888aa',font:{family:'Inter',size:11}}}},scales:{x:{ticks:{color:'#8888aa',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8888aa',font:{size:10},callback:function(v){return 'R$ '+v.toFixed(0);}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+if(canvasId==='caesbLine')caesbLineInst=inst;
+else luzLineInst=inst;
+}
+
+function renderTable(filtered){
+var sorted=filtered.slice().sort(function(a,b){
+var va,vb;
+switch(sortCol){
+case'data':va=a.ano+a.data;vb=b.ano+b.data;break;
+case'descricao':va=a.descricao;vb=b.descricao;break;
+case'categoria':va=a.categoria;vb=b.categoria;break;
+case'valor':va=a.valorNum;vb=b.valorNum;break;
+case'ano':va=a.ano;vb=b.ano;break;
+default:va=a.data;vb=b.data;
+}
+if(typeof va==='string')return sortDir*va.localeCompare(vb);
+return sortDir*(va-vb);
+});
+var totalPages=Math.ceil(sorted.length/perPage);
+if(currentPage>totalPages)currentPage=totalPages||1;
+var start=(currentPage-1)*perPage;
+var page=sorted.slice(start,start+perPage);
+
+var tbody=document.getElementById('tableBody');
+tbody.innerHTML=page.map(function(r){
+var cls=r.valorNum>=0?'positive':'negative';
+var badgeCls='badge-'+r.categoria;
+return '<tr><td>'+r.data+'/'+r.ano+'</td><td style="max-width:400px;overflow:hidden;text-overflow:ellipsis">'+r.descricao+'</td><td><span class="badge '+badgeCls+'">'+(CAT_NAMES[r.categoria]||r.categoria)+'</span></td><td class="'+cls+'">'+fmtBRL(r.valorNum)+'</td><td>'+r.ano+'</td></tr>';
+}).join('');
+
+var pagDiv=document.getElementById('pagination');
+var pagHtml='<span class="page-info">'+filtered.length+' registros</span>';
+pagHtml+='<button onclick="goPage(1)" '+(currentPage===1?'disabled':'')+'>&laquo;</button>';
+pagHtml+='<button onclick="goPage('+(currentPage-1)+')" '+(currentPage===1?'disabled':'')+'>&lsaquo;</button>';
+for(var i=Math.max(1,currentPage-2);i<=Math.min(totalPages,currentPage+2);i++){
+pagHtml+='<button class="'+(i===currentPage?'active':'')+'" onclick="goPage('+i+')">'+i+'</button>';
+}
+pagHtml+='<button onclick="goPage('+(currentPage+1)+')" '+(currentPage>=totalPages?'disabled':'')+'>&rsaquo;</button>';
+pagHtml+='<button onclick="goPage('+totalPages+')" '+(currentPage>=totalPages?'disabled':'')+'>&raquo;</button>';
+pagDiv.innerHTML=pagHtml;
+}
+
+function goPage(p){currentPage=p;update();}
+
+function update(){
+var f=getFiltered();
+renderSummary(f);
+renderBarChart(f);
+renderDoughnut(f);
+var caesb=f.filter(function(r){return r.categoria==='caesb';});
+var luz=f.filter(function(r){return r.categoria==='luz';});
+renderLineChart(caesb,'caesbLine','#18ffff','CAESB');
+renderLineChart(luz,'luzLine','#ffd740','CEB/ENEL');
+renderTable(f);
+}
+
+document.querySelectorAll('.filter-group select,.filter-group input').forEach(function(el){
+el.addEventListener('input',function(){currentPage=1;update();});
+});
+
+document.querySelectorAll('th[data-col]').forEach(function(th){
+th.addEventListener('click',function(){
+var col=th.dataset.col;
+if(sortCol===col)sortDir*=-1;
+else{sortCol=col;sortDir=1;}
+document.querySelectorAll('th').forEach(function(t){t.classList.remove('sorted');t.querySelector('.sort-arrow').innerHTML='&#9650;';});
+th.classList.add('sorted');
+th.querySelector('.sort-arrow').innerHTML=sortDir===1?'&#9650;':'&#9660;';
+update();
+});
+});
+
+update();
+</script>
+</body>
+</html>
